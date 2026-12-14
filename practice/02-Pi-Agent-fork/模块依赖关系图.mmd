@@ -1,0 +1,53 @@
+flowchart TD
+    subgraph L0["评估测试层"]
+        evals["evals"]
+    end
+    subgraph L1["应用与执行环境层"]
+        coding_agent["coding-agent"]
+        env["env"]
+    end
+    subgraph L2["智能体运行层"]
+        agent["agent"]
+        durable["durable"]
+    end
+    subgraph L3["功能服务层"]
+        tui["tui"]
+        mcp["mcp"]
+        codemode["codemode"]
+        ai["ai"]
+        chord["chord"]
+    end
+    subgraph L4["基础支撑层"]
+        schema["schema"]
+        telemetry["telemetry"]
+    end
+    chord --> schema
+    chord --> telemetry
+    ai --> schema
+    ai --> telemetry
+    durable --> chord
+    durable --> ai
+    durable --> codemode
+    durable --> schema
+    durable --> telemetry
+    env --> chord
+    env --> durable
+    agent --> ai
+    agent --> schema
+    coding_agent --> agent
+    coding_agent --> ai
+    coding_agent --> codemode
+    coding_agent --> mcp
+    coding_agent --> tui
+    evals -.-> ai
+    evals -.-> coding_agent
+    classDef layer0 fill:#f0f1f3,stroke:#607a91,color:#263b4d
+    class evals layer0
+    classDef layer1 fill:#eee7f8,stroke:#607a91,color:#263b4d
+    class coding_agent,env layer1
+    classDef layer2 fill:#fff0d4,stroke:#607a91,color:#263b4d
+    class agent,durable layer2
+    classDef layer3 fill:#e5eff9,stroke:#607a91,color:#263b4d
+    class tui,mcp,codemode,ai,chord layer3
+    classDef layer4 fill:#e5f2e8,stroke:#607a91,color:#263b4d
+    class schema,telemetry layer4
