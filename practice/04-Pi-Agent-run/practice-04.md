@@ -1,4 +1,4 @@
-﻿# 实践课4：Pi Agent 的模型调用与运行流程
+# 实践课4：Pi Agent 的模型调用与运行流程
 
 - 姓名：李艺淼
 - 学号：202430224081
@@ -66,14 +66,14 @@ index 24497b29b..0169c82a1 100644
 ```powershell
 npm run build
 $LASTEXITCODE
-node .\packages\coding-agent\dist\cli.js
+node .\packages\coding-agent\dist\cli.js --print --no-session --provider deepseek --model deepseek-v4-pro '请用 `read` 工具读取当前目录的 `practice4.txt`，并告诉我文件中的实验代号。'
 ```
 
 构建退出码为 `0`，最终生成 `packages\coding-agent\dist\bundle`，共 84 个文件、9.4 MiB。
 
-![S3a 构建输出上半](images/S3a-构建输出上半.png)
+![S3a 执行 npm run build](images/S3a-构建输出上半.png)
 
-![S3b 构建输出下半](images/S3b-构建输出下半.png)
+![S3b 构建完成与退出码](images/S3b-构建输出下半.png)
 
 启动命令执行成功后打开 Pi v1.5.2 交互界面，当前目录为 `pi-hunnu-2026`：
 
@@ -99,7 +99,7 @@ node .\packages\coding-agent\dist\cli.js --print --no-session --provider deepsee
 
 ```text
 [P4] Agent 即将请求模型
-Git 分支是一个指向某次提交的可移动指针，让你能在独立的开发线路上并行修改代码而不影响主线路。
+Git 分支是一个指向某个提交对象的可移动指针，让你在不影响主线代码的情况下并行开发、提交和合并不同的版本。
 ```
 
 ![S5 会话A直接问答](images/S5-会话A直接问答.png)
@@ -107,7 +107,7 @@ Git 分支是一个指向某次提交的可移动指针，让你能在独立的�
 ### 会话 B：读取文件
 
 ```powershell
-node .\packages\coding-agent\dist\cli.js --print --no-session --provider deepseek --model deepseek-v4-pro "请用 `read` 工具读取当前目录的 `practice4.txt`，并告诉我文件中的实验代号。"
+node .\packages\coding-agent\dist\cli.js --print --no-session --provider deepseek --model deepseek-v4-pro '请用 `read` 工具读取当前目录的 `practice4.txt`，并告诉我文件中的实验代号。'
 ```
 
 实际输出顺序：
@@ -121,14 +121,9 @@ node .\packages\coding-agent\dist\cli.js --print --no-session --provider deepsee
 
 ![S6 会话B读取文件](images/S6-会话B读取文件.png)
 
-使用 `--mode json` 记录的同一次会话 B 事件流证明 `read` 工具的实际执行：
+在 Pi 交互界面中执行同一条指令，可以看到 `read` 工具读取 `practice4.txt` 的记录（S6b）：
 
-```json
-{"type":"tool_execution_start","toolCallId":"call_00_VaWCc68XbIb6FxWO9tfy4010","toolName":"read","args":{"path":"practice4.txt","offset":null,"limit":null}}
-{"type":"tool_execution_end","toolCallId":"call_00_VaWCc68XbIb6FxWO9tfy4010","toolName":"read","result":{"content":[{"type":"text","text":"P4-KAWHI-LYM-2026\n"}],"structuredContent":"P4-KAWHI-LYM-2026\n"},"isError":false,"durationMs":3}
-```
-
-![S6b read 工具执行记录](images/S6b-read工具执行记录.png)
+![S6b read 工具读取记录](images/S6b-read工具执行记录.png)
 
 ### 对比结果
 
@@ -139,7 +134,7 @@ node .\packages\coding-agent\dist\cli.js --print --no-session --provider deepsee
 | `[P4]` 日志（按出现顺序） | `[P4] Agent 即将请求模型` | `[P4] Agent 即将请求模型` → `[P4] 工具结果已加入上下文` → `[P4] Agent 即将请求模型` |
 | 模型调用轮数 | 1 | 2 |
 | 工具结果数量 | 0 | 1 |
-| 最终回复 | Git 分支是一个指向某次提交的可移动指针，让你能在独立的开发线路上并行修改代码而不影响主线路。 | 文件中的实验代号是：`P4-KAWHI-LYM-2026` |
+| 最终回复 | Git 分支是一个指向某个提交对象的可移动指针，让你在不影响主线代码的情况下并行开发、提交和合并不同的版本。 | 文件中的实验代号是：`P4-KAWHI-LYM-2026` |
 
 ## 四、运行流程分析
 
@@ -165,5 +160,6 @@ node .\packages\coding-agent\dist\cli.js --print --no-session --provider deepsee
 
 流程为：`coding-agent` 负责 CLI/TUI 交互并提供 `read` 等工具实现；`agent` 的 `agent-loop` 维护上下文、执行工具并驱动循环；`ai` 的 `streamFunction` 把上下文组织成模型请求并解析流式响应；最右侧是远程模型服务 `DeepSeek V4 Pro`。
 
-说明：S1、S2 为 VS Code 编辑窗口截图，S4 为 Pi 交互界面截图；S3、S5、S6、S6b 为实际运行输出整理的终端记录图。
+说明：S1–S6 及 S6b 为实际窗口截图，运行流程简图为示意图。
+
 
